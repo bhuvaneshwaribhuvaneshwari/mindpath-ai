@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindPath AI — Interactive UI Prototype</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-4 py-5 space-y-5">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-base shrink-0">
+          M
+        </div>
+        <div class="min-w-0">
+          <div class="font-semibold text-sm sm:text-base truncate">MindPath AI</div>
+          <div id="header-track" class="text-xs text-[var(--muted-foreground)] truncate">0 → Expertise • AI/ML Engineer Track</div>
+        </div>
+      </div>
+
+      <!-- View Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+        <button onclick="switchTab('auth')" id="tab-auth" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-[var(--primary)] text-[var(--primary-foreground)]">
+          0. Login & Domain
+        </button>
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          1. Dashboard & Check-In
+        </button>
+        <button onclick="switchTab('puzzle')" id="tab-puzzle" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          2. Bounce-Back Puzzle
+        </button>
+        <button onclick="switchTab('profile')" id="tab-profile" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          3. Reputed Skill Profile
+        </button>
+      </nav>
+
+      <!-- Live Stats Pill -->
+      <div class="flex items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">
+          🔥 <span id="nav-streak">12</span>-Day Streak
+        </span>
+        <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">
+          ⚡ <span id="nav-xp">1450</span> XP
+        </span>
+      </div>
+    </header>
+
+    <!-- ==================== VIEW 0: LOGIN & DOMAIN SELECTION ==================== -->
+    <section id="view-auth" class="space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Left: Login / Sign Up Credentials -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold">Student Login / Sign Up</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Private individual workspace — your mindset logs stay 100% private</p>
+            </div>
+            <div class="flex rounded-lg border border-[var(--border)] overflow-hidden text-xs">
+              <button type="button" id="auth-mode-login" onclick="setAuthMode('login')" class="px-2.5 py-1 bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Login</button>
+              <button type="button" id="auth-mode-signup" onclick="setAuthMode('signup')" class="px-2.5 py-1 bg-[var(--secondary)] text-[var(--secondary-foreground)]">Sign Up</button>
+            </div>
+          </div>
+
+          <div id="signup-name-wrap" class="hidden space-y-1.5">
+            <label class="text-xs font-medium block">Full Name (for your Reputed Skill Profile)</label>
+            <input id="student-name-input" type="text" value="Aarav Sharma" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs focus:outline-none focus:border-[var(--primary)]" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-medium block">Email Address</label>
+            <input id="student-email-input" type="email" value="aarav.sharma@college.edu" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs focus:outline-none focus:border-[var(--primary)]" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-medium block">Password</label>
+            <input id="student-pass-input" type="password" value="••••••••••" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs focus:outline-none focus:border-[var(--primary)]" />
+          </div>
+
+          <div class="text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-2.5">
+            🔒 Secured with JWT HttpOnly sessions & bcrypt password hashing.
+          </div>
+        </div>
+
+        <!-- Right: Domain & Starting Level Selection -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-semibold">Choose Your Domain & Starting Level</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">We build your 0 → Expertise roadmap & verified notes around this goal</p>
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs font-medium block">Target Domain / Job Role</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="domain-cards">
+              <button type="button" onclick="selectDomain('AI / ML Engineer')" class="domain-card text-left p-3 rounded-lg border border-[var(--primary)] bg-[var(--background)] text-xs">
+                <div class="font-semibold">AI / ML Engineer</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">Python, ML, NLP, MLOps</div>
+              </button>
+              <button type="button" onclick="selectDomain('Data Scientist')" class="domain-card text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs">
+                <div class="font-semibold">Data Scientist</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">Stats, SQL, Modeling, XAI</div>
+              </button>
+              <button type="button" onclick="selectDomain('Full-Stack Developer')" class="domain-card text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs">
+                <div class="font-semibold">Full-Stack Developer</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">React, APIs, DBs, Cloud</div>
+              </button>
+              <button type="button" onclick="selectDomain('Data Analyst')" class="domain-card text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs">
+                <div class="font-semibold">Data Analyst</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">SQL, Python, BI, Metrics</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs font-medium block">Current Knowledge Level</label>
+            <div class="flex flex-wrap gap-2" id="level-pills">
+              <button type="button" onclick="selectLevel('Complete Beginner (0)')" class="level-pill px-3 py-1.5 rounded-lg text-xs border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]">Complete Beginner (0)</button>
+              <button type="button" onclick="selectLevel('Some Basics')" class="level-pill px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)]">Some Basics</button>
+              <button type="button" onclick="selectLevel('Intermediate')" class="level-pill px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)]">Intermediate</button>
+            </div>
+          </div>
+
+          <button onclick="completeLogin()" class="w-full py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition">
+            Login & Enter My Workspace →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: DASHBOARD & CHECK-IN ==================== -->
+    <section id="view-dashboard" class="hidden space-y-5">
+      <!-- Top KPI Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">0 → Expertise Progress</div>
+          <div class="text-xl font-bold mt-1">64% <span class="text-xs font-normal text-[var(--muted-foreground)]">Intermediate</span></div>
+          <div class="w-full h-2 bg-[var(--secondary)] rounded-full mt-2 overflow-hidden">
+            <div class="h-full bg-[var(--primary)] rounded-full" style="width: 64%"></div>
+          </div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Current Adaptive Mode</div>
+          <div id="kpi-mode" class="text-xl font-bold mt-1 text-[var(--primary)]">Normal Focus</div>
+          <div id="kpi-mode-sub" class="text-xs text-[var(--muted-foreground)] mt-1">Complete check-in to adapt today's plan</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Consistency Shield</div>
+          <div class="text-xl font-bold mt-1 text-[var(--success)]">Active</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">10-min puzzle session protects your streak</div>
+        </div>
+      </div>
+
+      <!-- Main 2-Column Workspace -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Left: 30-Second Mindset Check-In -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold">Daily 30-Second Check-In</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">100% private — helps AI adapt your workload today</p>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">Private</span>
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs font-medium block">How are you feeling right now?</label>
+            <div class="flex flex-wrap gap-2" id="mood-pills">
+              <button type="button" onclick="selectMood('Focused')" class="mood-pill px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)]">Focused</button>
+              <button type="button" onclick="selectMood('Stressed')" class="mood-pill px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)]">Stressed</button>
+              <button type="button" onclick="selectMood('Exhausted')" class="mood-pill px-3 py-1.5 rounded-lg text-xs border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]">Exhausted</button>
+              <button type="button" onclick="selectMood('Career_Confused')" class="mood-pill px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)]">Career Confused</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-medium block">What's on your mind? (NLP Check-In)</label>
+            <textarea id="reflection-input" rows="2" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 text-xs focus:outline-none focus:border-[var(--primary)]">Back-to-back college lab submissions today, feeling really drained.</textarea>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label class="font-medium">Available time today</label>
+              <span class="font-mono font-semibold"><span id="time-readout">20</span> mins</span>
+            </div>
+            <input id="time-slider" type="range" min="10" max="120" step="5" value="20" oninput="document.getElementById('time-readout').textContent=this.value" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <button onclick="analyzeCheckin()" class="w-full py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition">
+            Analyze Mindset & Adapt Today's Plan
+          </button>
+
+          <!-- AI Decision Output Box -->
+          <div id="checkin-result" class="hidden rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="result-badge" class="text-xs font-semibold px-2 py-0.5 rounded">BOUNCE-BACK MODE</span>
+              <span id="result-risk" class="text-xs text-[var(--muted-foreground)]">Burnout Risk: 78%</span>
+            </div>
+            <p id="result-reason" class="text-xs text-[var(--foreground)]"></p>
+            <button id="result-cta" onclick="switchTab('puzzle')" class="text-xs font-semibold text-[var(--link)] hover:underline">
+              Launch 12-min Note-to-Puzzle Session →
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: 0 to Expertise Roadmap & Notes -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold">0 → Expertise Roadmap</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Verified domain notes + your uploaded notes</p>
+            </div>
+            <button onclick="simulateUpload()" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)]">
+              + Upload Notes
+            </button>
+          </div>
+
+          <div id="upload-toast" class="hidden text-xs px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--success)] font-medium">
+            ✓ "ML_Unit3_Notes.pdf" indexed into 14 study chunks for Puzzle Mode!
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold">1. Python & Data Foundations</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Verified Notes • 18/18 Topics</div>
+              </div>
+              <span class="text-xs font-semibold text-[var(--success)]">Completed ✓</span>
+            </div>
+
+            <div class="p-3 rounded-lg border border-[var(--primary)] bg-[var(--background)] flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold">2. Supervised ML & Decision Trees</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Active Module • 9/14 Topics Covered</div>
+              </div>
+              <button onclick="switchTab('puzzle')" class="text-xs px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">
+                Play Puzzles
+              </button>
+            </div>
+
+            <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] flex items-center justify-between gap-2 opacity-75">
+              <div>
+                <div class="text-xs font-semibold">3. NLP & Transformer Fine-Tuning</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Unlocks at 75% Mastery</div>
+              </div>
+              <span class="text-xs text-[var(--muted-foreground)]">Locked</span>
+            </div>
+
+            <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] flex items-center justify-between gap-2 opacity-75">
+              <div>
+                <div class="text-xs font-semibold">4. End-to-End Capstone & Deployment</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Final Resume Project</div>
+              </div>
+              <span class="text-xs text-[var(--muted-foreground)]">Locked</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: BOUNCE-BACK PUZZLE MODE ==================== -->
+    <section id="view-puzzle" class="hidden space-y-5">
+      <!-- Mode Banner -->
+      <div class="bg-[var(--card)] border border-[var(--primary)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-semibold text-[var(--primary)] uppercase tracking-wide">Bounce-Back Mode Active • Low Energy Friendly</div>
+          <div class="text-sm font-semibold mt-0.5">Decision Trees & Overfitting — Puzzles from Your Covered Notes</div>
+        </div>
+        <div class="text-xs font-medium px-3 py-1.5 rounded-lg bg-[var(--secondary)]">
+          Curiosity Goal: <span id="puzzle-progress-text">0 / 4 Solved</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+        <!-- Left: Grounded Notes Panel -->
+        <div class="md:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold">Source Study Notes</h3>
+            <select id="note-source-select" onchange="switchNoteSource(this.value)" class="text-xs rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1">
+              <option value="builtin">Built-in Domain Notes</option>
+              <option value="uploaded">My Uploaded Notes (PDF)</option>
+            </select>
+          </div>
+
+          <div id="note-content-builtin" class="space-y-2.5 text-xs leading-relaxed">
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <div class="font-semibold text-[var(--primary)] mb-1">§3.1 Gini Impurity & Splits</div>
+              Decision trees split nodes to maximize purity. A Gini Impurity of <strong>0.0</strong> means the node is 100% pure (all samples belong to one class).
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <div class="font-semibold text-[var(--primary)] mb-1">§3.2 Tree Depth & Overfitting</div>
+              Setting <code>max_depth=None</code> lets a tree grow until leaves are pure, memorizing training noise (high variance / <strong>overfitting</strong>).
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <div class="font-semibold text-[var(--primary)] mb-1">§3.3 Pruning & Ensembles</div>
+              Pre-pruning (limiting <code>min_samples_split</code>) or bagging multiple trees (<strong>Random Forest</strong>) reduces variance without hurting bias.
+            </div>
+          </div>
+
+          <div id="note-content-uploaded" class="hidden space-y-2.5 text-xs leading-relaxed">
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <div class="font-semibold text-[var(--success)] mb-1">Uploaded: ML_Unit3_Notes.pdf (p. 4)</div>
+              "Remember for viva: Decision Trees do NOT require feature scaling (StandardScaler) because splits only depend on threshold comparisons!"
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <div class="font-semibold text-[var(--success)] mb-1">Uploaded: ML_Unit3_Notes.pdf (p. 5)</div>
+              "If Train Acc = 99% and Test Acc = 58%, always check max_depth and min_samples_leaf first."
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Puzzle Card -->
+        <div class="md:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span id="puzzle-type-badge" class="text-xs font-semibold px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--primary)]">
+              SPOT THE MISTAKE • 1 / 4
+            </span>
+            <span class="text-xs font-semibold text-[var(--success)]">+25 XP</span>
+          </div>
+
+          <p id="puzzle-prompt" class="text-sm font-medium leading-relaxed"></p>
+
+          <div id="puzzle-options" class="space-y-2"></div>
+
+          <!-- Explanation / Source Citation -->
+          <div id="puzzle-feedback" class="hidden rounded-lg p-3 text-xs space-y-1.5 border">
+            <div id="puzzle-feedback-title" class="font-semibold"></div>
+            <div id="puzzle-citation" class="text-[var(--muted-foreground)]"></div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-[var(--card-border)]">
+            <span id="streak-msg" class="text-xs text-[var(--muted-foreground)]">Solve 3 puzzles to protect your streak!</span>
+            <button id="next-puzzle-btn" onclick="nextPuzzle()" class="hidden px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">
+              Next Puzzle →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: REPUTED SKILL PROFILE ==================== -->
+    <section id="view-profile" class="hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-lg" id="profile-avatar">
+            AS
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="profile-name" class="text-base font-bold">Aarav Sharma</h2>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--success)] font-medium">✓ Verified Profile</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]"><span id="profile-role">Aspiring AI / ML Engineer</span> • Verification ID: <span class="font-mono font-semibold text-[var(--foreground)]">SP-2026-8841</span></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="copyProfileLink()" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">
+            Copy Resume Link
+          </button>
+        </div>
+      </div>
+
+      <div id="copy-toast" class="hidden text-xs px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--success)] text-[var(--success)] font-medium">
+        ✓ Copied public link: https://mindpath.ai/profile/SP-2026-8841 (Private mindset logs are excluded)
+      </div>
+
+      <!-- Recruiter Metrics -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Verified Domain Mastery</div>
+          <div class="text-xl font-bold mt-1">78%</div>
+          <div class="text-xs text-[var(--success)] mt-0.5">Intermediate → Expert</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Consistency Score</div>
+          <div class="text-xl font-bold mt-1">94%</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">28-Day Verified Streak</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Puzzles & Assessments</div>
+          <div class="text-xl font-bold mt-1"><span id="profile-puzzles">142</span> Solved</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">89% Grounded Accuracy</div>
+        </div>
+      </div>
+
+      <!-- Skills & Projects -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3.5">
+          <h3 class="text-sm font-semibold">Verified Domain Skills</h3>
+          <div class="space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between mb-1"><span>Python & Data Structures</span><span class="font-semibold">92%</span></div>
+              <div class="w-full h-2 bg-[var(--secondary)] rounded-full"><div class="h-full bg-[var(--primary)] rounded-full" style="width:92%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>Supervised Machine Learning</span><span class="font-semibold">84%</span></div>
+              <div class="w-full h-2 bg-[var(--secondary)] rounded-full"><div class="h-full bg-[var(--primary)] rounded-full" style="width:84%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>NLP & Transformer Models</span><span class="font-semibold">71%</span></div>
+              <div class="w-full h-2 bg-[var(--secondary)] rounded-full"><div class="h-full bg-[var(--primary)] rounded-full" style="width:71%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>Model Evaluation & MLOps</span><span class="font-semibold">65%</span></div>
+              <div class="w-full h-2 bg-[var(--secondary)] rounded-full"><div class="h-full bg-[var(--primary)] rounded-full" style="width:65%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+          <h3 class="text-sm font-semibold">Completed Mini-Projects</h3>
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] flex justify-between items-start gap-2">
+              <div>
+                <div class="font-semibold">Customer Churn Predictor (XGBoost + SHAP)</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">ROC-AUC: 0.87 • Verified Code & Evaluation</div>
+              </div>
+              <span class="text-[var(--success)] font-semibold shrink-0">✓ Verified</span>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] flex justify-between items-start gap-2">
+              <div>
+                <div class="font-semibold">Student Sentiment Classifier (DistilBERT)</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">Macro-F1: 0.86 • FastAPI Endpoint</div>
+              </div>
+              <span class="text-[var(--success)] font-semibold shrink-0">✓ Verified</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    let currentDomain = 'AI / ML Engineer';
+    let currentLevel = 'Complete Beginner (0)';
+    let currentMood = 'Exhausted';
+    let xp = 1450;
+    let streak = 12;
+    let puzzlesSolvedCount = 0;
+    let currentPuzzleIdx = 0;
+    let answeredCurrent = false;
+
+    const puzzles = [
+      {
+        type: 'SPOT THE MISTAKE • 1 / 4',
+        prompt: 'A student sets max_depth=None on a Decision Tree with 200 noisy rows and gets 99% train accuracy but 54% test accuracy. What went wrong?',
+        options: [
+          'Underfitting due to shallow tree depth',
+          'Overfitting by memorizing training noise',
+          'Missing feature scaling (StandardScaler)',
+          'Learning rate is too high'
+        ],
+        correct: 1,
+        citation: 'Source: Built-in Note §3.2 — Unconstrained max_depth memorizes noise, causing high variance (overfitting).'
+      },
+      {
+        type: 'CONCEPT MATCH • 2 / 4',
+        prompt: 'Which Gini Impurity value represents a 100% pure leaf node where every sample belongs to the same class?',
+        options: ['1.0', '0.5', '0.0', '-1.0'],
+        correct: 2,
+        citation: 'Source: Built-in Note §3.1 — Gini Impurity of 0.0 means the node is 100% pure.'
+      },
+      {
+        type: 'RAPID VIVA CHECK • 3 / 4',
+        prompt: 'True or False: Decision Trees require StandardScaler / MinMaxScaler before training.',
+        options: [
+          'True — trees use Euclidean distance',
+          'False — splits only compare single-feature thresholds'
+        ],
+        correct: 1,
+        citation: 'Source: Uploaded ML_Unit3_Notes.pdf (p. 4) — Decision Trees do NOT require feature scaling.'
+      },
+      {
+        type: 'SCENARIO PUZZLE • 4 / 4',
+        prompt: 'Your single Decision Tree has high variance. Which ensemble technique averages multiple trees on bootstrapped samples to reduce variance?',
+        options: ['K-Means Clustering', 'Random Forest (Bagging)', 'Linear Regression', 'PCA'],
+        correct: 1,
+        citation: 'Source: Built-in Note §3.3 — Random Forest bags multiple trees to reduce variance.'
+      }
+    ];
+
+    function switchTab(tab) {
+      ['auth', 'dashboard', 'puzzle', 'profile'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        if (t === tab) {
+          btn.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-[var(--primary)] text-[var(--primary-foreground)]';
+        } else {
+          btn.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-[var(--secondary)] text-[var(--secondary-foreground)]';
+        }
+      });
+    }
+
+    function setAuthMode(mode) {
+      document.getElementById('signup-name-wrap').classList.toggle('hidden', mode !== 'signup');
+      document.getElementById('auth-mode-login').className = mode === 'login'
+        ? 'px-2.5 py-1 bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+        : 'px-2.5 py-1 bg-[var(--secondary)] text-[var(--secondary-foreground)]';
+      document.getElementById('auth-mode-signup').className = mode === 'signup'
+        ? 'px-2.5 py-1 bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+        : 'px-2.5 py-1 bg-[var(--secondary)] text-[var(--secondary-foreground)]';
+    }
+
+    function selectDomain(domain) {
+      currentDomain = domain;
+      document.querySelectorAll('.domain-card').forEach(btn => {
+        const isSelected = btn.getAttribute('onclick').includes("'" + domain + "'");
+        btn.className = isSelected
+          ? 'domain-card text-left p-3 rounded-lg border border-[var(--primary)] bg-[var(--background)] text-xs'
+          : 'domain-card text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs';
+      });
+    }
+
+    function selectLevel(level) {
+      currentLevel = level;
+      document.querySelectorAll('.level-pill').forEach(btn => {
+        const isSelected = btn.getAttribute('onclick').includes("'" + level + "'");
+        btn.className = isSelected
+          ? 'level-pill px-3 py-1.5 rounded-lg text-xs border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'level-pill px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)]';
+      });
+    }
+
+    function completeLogin() {
+      const nameVal = document.getElementById('student-name-input').value.trim() || 'Aarav Sharma';
+      const initials = nameVal.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      document.getElementById('header-track').textContent = `0 → Expertise • ${currentDomain} (${currentLevel})`;
+      document.getElementById('profile-name').textContent = nameVal;
+      document.getElementById('profile-avatar').textContent = initials;
+      document.getElementById('profile-role').textContent = `Aspiring ${currentDomain}`;
+      switchTab('dashboard');
+    }
+
+    function selectMood(mood) {
+      currentMood = mood;
+      document.querySelectorAll('.mood-pill').forEach(btn => {
+        const isSelected = btn.getAttribute('onclick').includes("'" + mood + "'");
+        btn.className = isSelected
+          ? 'mood-pill px-3 py-1.5 rounded-lg text-xs border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'mood-pill px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)]';
+      });
+    }
+
+    function analyzeCheckin() {
+      const mins = parseInt(document.getElementById('time-slider').value, 10);
+      const resultBox = document.getElementById('checkin-result');
+      const badge = document.getElementById('result-badge');
+      const risk = document.getElementById('result-risk');
+      const reason = document.getElementById('result-reason');
+      const cta = document.getElementById('result-cta');
+      const kpiMode = document.getElementById('kpi-mode');
+      const kpiSub = document.getElementById('kpi-mode-sub');
+
+      resultBox.classList.remove('hidden');
+
+      if (mins <= 25 || currentMood === 'Exhausted' || currentMood === 'Stressed') {
+        badge.textContent = 'BOUNCE-BACK MODE';
+        badge.className = 'text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--warning)]';
+        risk.textContent = 'Burnout Risk: 78% (HIGH)';
+        reason.textContent = `Detected "${currentMood}" with ${mins} mins available. Switching to a 12-min Note-to-Puzzle game so you keep your streak without burnout.`;
+        cta.textContent = 'Launch 12-min Note-to-Puzzle Session →';
+        cta.onclick = () => switchTab('puzzle');
+        kpiMode.textContent = 'Bounce-Back Puzzle';
+        kpiSub.textContent = 'Low-energy game mode active';
+      } else if (currentMood === 'Career_Confused') {
+        badge.textContent = 'GUIDED CLARITY MODE';
+        badge.className = 'text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--primary)]';
+        risk.textContent = 'Burnout Risk: 32% (LOW)';
+        reason.textContent = 'Skill-gap anxiety detected. Highlighting your next milestone (Supervised ML) and 1 resume-ready mini-project.';
+        cta.textContent = 'View Skill Profile & Next Project →';
+        cta.onclick = () => switchTab('profile');
+        kpiMode.textContent = 'Guided Clarity';
+        kpiSub.textContent = 'Skill-gap roadmap focus';
+      } else {
+        badge.textContent = 'NORMAL FOCUS MODE';
+        badge.className = 'text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--success)]';
+        risk.textContent = 'Burnout Risk: 18% (LOW)';
+        reason.textContent = `Great focus and ${mins} mins available! Assigned full Supervised ML notes + hands-on Decision Tree lab.`;
+        cta.textContent = 'Or Warm Up with Quick Puzzles →';
+        cta.onclick = () => switchTab('puzzle');
+        kpiMode.textContent = 'Normal Focus';
+        kpiSub.textContent = 'Full 0-to-Expertise study plan';
+      }
+    }
+
+    function simulateUpload() {
+      document.getElementById('upload-toast').classList.remove('hidden');
+    }
+
+    function switchNoteSource(src) {
+      document.getElementById('note-content-builtin').classList.toggle('hidden', src !== 'builtin');
+      document.getElementById('note-content-uploaded').classList.toggle('hidden', src !== 'uploaded');
+    }
+
+    function renderPuzzle() {
+      const p = puzzles[currentPuzzleIdx];
+      answeredCurrent = false;
+      document.getElementById('puzzle-type-badge').textContent = p.type;
+      document.getElementById('puzzle-prompt').textContent = p.prompt;
+      document.getElementById('puzzle-feedback').classList.add('hidden');
+      document.getElementById('next-puzzle-btn').classList.add('hidden');
+
+      const optsEl = document.getElementById('puzzle-options');
+      optsEl.innerHTML = '';
+      p.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs hover:border-[var(--primary)] transition';
+        btn.textContent = opt;
+        btn.onclick = () => answerPuzzle(idx, btn);
+        optsEl.appendChild(btn);
+      });
+    }
+
+    function answerPuzzle(idx, btnEl) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      const p = puzzles[currentPuzzleIdx];
+      const isCorrect = idx === p.correct;
+
+      const feedback = document.getElementById('puzzle-feedback');
+      const title = document.getElementById('puzzle-feedback-title');
+      const citation = document.getElementById('puzzle-citation');
+      feedback.classList.remove('hidden');
+
+      if (isCorrect) {
+        btnEl.classList.add('border-[var(--success)]', 'bg-[var(--secondary)]', 'font-semibold');
+        feedback.className = 'rounded-lg p-3 text-xs space-y-1.5 border border-[var(--success)] bg-[var(--background)]';
+        title.textContent = '✓ Correct! +25 XP earned';
+        title.className = 'font-semibold text-[var(--success)]';
+        xp += 25;
+        puzzlesSolvedCount++;
+        document.getElementById('nav-xp').textContent = xp;
+        document.getElementById('profile-puzzles').textContent = 142 + puzzlesSolvedCount;
+        document.getElementById('puzzle-progress-text').textContent = `${puzzlesSolvedCount} / 4 Solved`;
+        if (puzzlesSolvedCount === 3) {
+          streak += 1;
+          document.getElementById('nav-streak').textContent = streak;
+          document.getElementById('streak-msg').textContent = '🎉 Consistency Streak Protected! (13-Day Streak)';
+          document.getElementById('streak-msg').className = 'text-xs font-semibold text-[var(--success)]';
+        }
+      } else {
+        btnEl.classList.add('border-[var(--error)]', 'bg-[var(--secondary)]');
+        feedback.className = 'rounded-lg p-3 text-xs space-y-1.5 border border-[var(--error)] bg-[var(--background)]';
+        title.textContent = 'Not quite — check the verified note below:';
+        title.className = 'font-semibold text-[var(--error)]';
+      }
+
+      citation.textContent = p.citation;
+      document.getElementById('next-puzzle-btn').classList.remove('hidden');
+    }
+
+    function nextPuzzle() {
+      currentPuzzleIdx = (currentPuzzleIdx + 1) % puzzles.length;
+      renderPuzzle();
+    }
+
+    function copyProfileLink() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText('https://mindpath.ai/profile/SP-2026-8841').catch(() => {});
+      }
+      document.getElementById('copy-toast').classList.remove('hidden');
+    }
+
+    renderPuzzle();
+  </script>
+</body>
+</html>
